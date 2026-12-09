@@ -74,7 +74,7 @@ export function kalipYap(geo,ML){
     return g};
   const A=yarim(),i2=yarim(),B=new T.Group();i2.scale.z=-1;B.add(i2);return{A,B,cy};
 }
-export function bantYap(geo,kalip,golge,ML){
+export function bantYap(kaz,kalip,golge,ML){const geo=kaz.lod;
   const g=new T.Group(),{kutu,sil,torna,boru}=aracKutu(g);
   // bant yüzeyi
   const DIL=.23,x0=-3,x1=8,L=x1-x0;
@@ -116,8 +116,8 @@ export function bantYap(geo,kalip,golge,ML){
   g.add(kalip.A,kalip.B);
   // tepe lambası
   const lm=ML.P({color:0xff3a1a,emissive:0xff2a08,emissiveIntensity:1.5,roughness:.15,transparent:true,opacity:.92});sil(.05,.055,.03,0,kap+.74,-1.3,ML.plastik);torna([[0,.1],[.02,.098],[.036,.085],[.042,.06],[.042,0]],lm,0,kap+.755,-1.3);
-  const beyaz=new T.MeshPhysicalMaterial({color:new T.Color(.86,.855,.84),roughness:.42,clearcoat:.35,clearcoatRoughness:.35}),ADIM=1.2,N=7,kazlar=[];
-  for(let i=0;i<N;i++){const k=new T.Group(),m=new T.Mesh(geo,beyaz);m.scale.setScalar(1/16/1263);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;k.add(m);golge(.42,.36,0,k).position.y=.004;g.add(k);kazlar.push(k)}
+  const ADIM=1.2,N=7,kazlar=[];
+  for(let i=0;i<N;i++){const k=new T.Group(),m=new T.Mesh(geo,kaz.hazirMat);m.customDepthMaterial=kaz.hazirGolge;m.scale.setScalar(1/1263);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;k.add(m);golge(.42,.36,0,k).position.y=.004;g.add(k);kazlar.push(k)}
   g.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.receiveShadow=true;if(o!==ust)o.castShadow=true}});
   const yum=t=>t*t*(3-2*t),ara=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));const T0=2.5;
   let sec=1,onceki=false;return{g,ADIM,kazlar,secili:()=>kazlar[sec],don(t,gizle){const n=Math.floor(t/T0),p=t/T0-n,ad=yum(ara(.60,.98,p)),kapali=Math.min(Math.pow(ara(0,.17,p),2.2),1-yum(ara(.36,.60,p)));

@@ -45,6 +45,8 @@ rayK.addEventListener('keydown',e=>{const a={ArrowDown:.03,ArrowUp:-.03,PageDown
  kut.addEventListener('keydown',e=>{if(e.key==='ArrowRight')goster(no+1);if(e.key==='ArrowLeft')goster(no-1)});
  let tx=null;kut.addEventListener('pointerdown',e=>tx=e.clientX);kut.addEventListener('pointerup',e=>{if(tx!==null&&Math.abs(e.clientX-tx)>50)goster(no+(e.clientX<tx?1:-1));tx=null});im.draggable=false;
  $('.gal-hepsi').onclick=e=>{$('.gal').classList.add('acik');e.currentTarget.remove();duraklar()};}
+// yazılar: yerinde sabit durur, sıradaki yazı alttan gelip yukarı iter
+const sozOlc=()=>sozler.forEach(z=>z.style.setProperty('--sh',z.offsetHeight+'px'));sozOlc();addEventListener('resize',sozOlc);document.fonts.ready.then(sozOlc);
 async function basla(){
   let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){kok.classList.add('duz');return}
   r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=1.02;
@@ -61,7 +63,7 @@ async function basla(){
   const kum=noktalar(700,0xffffff,doku([[0,1],[.75,1],[.85,0],[1,0]],'255,255,255'),1);kum.m.depthWrite=true;kum.m.alphaTest=.5;kum.m.transparent=false;{const c=new Float32Array(2100),R=['#d9b27a','#8f6533','#e0c089','#6f4c25','#b98c50'].map(x=>new T.Color(x));for(let i=0;i<700;i++)R[i%5].toArray(c,i*3);kum.g.setAttribute('color',new T.BufferAttribute(c,3));kum.m.vertexColors=true}eks.add(kum.o);
   const sis=noktalar(260,0xffbe1a,yt,.2);sc.add(sis.o);
   const buhar=noktalar(130,0xffffff,yt,.5);0;
-  const ML=malzemeler(isik),kalip=kalipYap(kaz.geo,ML),bant=bantYap(kaz.lod,kalip,gol,ML);kaz.govde.receiveShadow=true;sc.add(bant.g);
+  const ML=malzemeler(isik),kalip=kalipYap(kaz.geo,ML),bant=bantYap(kaz,kalip,gol,ML);kaz.govde.receiveShadow=true;sc.add(bant.g);
   bant.g.add(buhar.o);bant.g.traverse(o=>o.layers.set(1));for(const l of [gun,dolgu])l.layers.enableAll();r.autoClear=false;const delik=delikYap(ML);kaz.g.add(delik.g);const akG=new T.CylinderGeometry(.0105,.0075,.9,20,1,true);akG.translate(0,.45,0);const akD=delik.kd.clone();akD.repeat.set(1,9);const ak=new T.Mesh(akG,new T.MeshStandardMaterial({map:akD,bumpMap:akD,roughness:1}));ak.visible=false;eks.add(ak);const tab=tabancaYap(ML);sc.add(tab.g);tab.g.visible=false;
   const komp=new T.Group();eks.add(komp);gol(1.3,.8,0,komp);komp.visible=false;kompresorYap(ML).then(m=>komp.add(m)).catch(()=>{});
 
@@ -134,7 +136,7 @@ async function basla(){
     const ug=bo2.gaga.u,uz=bo2.goz.u,uc1=ara(0,.41,bo2.cimen.u),uc2=ara(.49,1,bo2.cimen.u);
     // cephe konumları (kaz px): tabanca da boya da aynı sayıyı kullanır
     const cg=lerp(8,262,ug),cc=lerp(425,815,uc1);
-    kaz.u.uGaga.value=ug>0?cg:-999;kaz.u.uGoz.value=uz;kaz.u.uCim.value=uc1>0?cc:-999;kaz.u.uAyak.value=uc2;kaz.u.uIslak.value=fisG;
+    kaz.u.uGaga.value=ug>0?cg:-999;kaz.u.uGoz.value=uz;kaz.u.uCim.value=uc1>0?cc:-999;kaz.u.uAyak.value=uc2;kaz.u.uIslak.value=fisG;kaz.u.uHazir.value=sakin&&gO<1?0:ya(.7,1,gS);
     let rk=SARI,geri=0;
     if(tabAd==='gaga')nokta(cl(cg,46,200),lerp(228,200,cl((cg-46)/154))+Math.sin(ug*44)*lerp(5,32,ug),lerp(6,72,cl((cg-46)/154)));
     else if(tabAd==='goz'){rk=SIYAH;nokta(228,149,90)}
@@ -170,10 +172,11 @@ async function basla(){
     if(ad==='yer'){const b=k?.66:.42;sol=1-ya(b,b+.1,e);if(k<2)sol=Math.max(sol,ya(.9,1,e))}
     cv.style.opacity=sol;
     const pv=ad==='yer'&&yq>.04;panel.classList.toggle('gor',pv);panel.classList.toggle('son',pv&&k===2&&e>.5);const bk=e<.2&&k?k-1:k;pb.forEach((x,j)=>x.hidden=j!==bk);
-    for(const z of sozler){const q=z.getBoundingClientRect();z.style.opacity=cl(1-(innerHeight-q.bottom)/(innerHeight*.22))}
+    if(mob)for(const z of sozler){const q=z.getBoundingClientRect();z.style.opacity=cl(1.25-(innerHeight-104-q.bottom)/(innerHeight*.5))}
+    {const y=scrollY/innerHeight;if(y<1.2)sozler[0].style.opacity=mob?ara(.44,.58,y):ara(.66,.82,y);else if(!mob)sozler[0].style.opacity=1}
     r.clear();if(bant.g.visible){camB.setViewOffset(W,H,0,scrollY,W,H);r.render(sc,camB);r.clearDepth()}cam.layers.set(0);r.render(sc,cam);
 
-    const oo=ad==='olcu'?1-f:sad==='olcu'?f:0,og=cl((oo-.72)/.2);olc.style.opacity=og;
+    const oo=ad==='olcu'?1-f:sad==='olcu'?f:0,og=cl((oo-.8)/.2)*cl(1-(Math.abs(cur.tilt)+cur.egim*2)/8);olc.style.opacity=og;
     if(og>0){const X=-.424,XX=.449,a=yerp(-.48,0,0),b=yerp(-.48,og,0),c=yerp(X,-.07,0),e2=yerp(lerp(X,XX,og),-.07,0),q=8;
       cz.b.setAttribute('d',`M${a[0]-q} ${a[1]}H${a[0]+q}M${a}L${a[0]} ${b[1]}M${a[0]-q} ${b[1]}H${a[0]+q}`);cz.u.setAttribute('d',`M${c[0]} ${c[1]-q}V${c[1]+q}M${c}L${e2[0]} ${c[1]}M${e2[0]} ${c[1]-q}V${c[1]+q}`);
       et.b.setAttribute('x',a[0]+16);et.b.setAttribute('y',a[1]+(yerp(-.48,1,0)[1]-a[1])*.86);et.u.setAttribute('x',(c[0]+yerp(XX,-.07,0)[0])/2);et.u.setAttribute('y',c[1]+30);$('#sayi').textContent=Math.round(60*og)}

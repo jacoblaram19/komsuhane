@@ -5,7 +5,7 @@ const GLSL=`
 uniform float uBak,uBasEg; varying vec3 vP;
 `;
 const paint=`
-varying vec3 vP;varying float vAlt;uniform float uGaga,uCim,uAyak,uGoz,uIslak;
+varying vec3 vP;varying float vAlt;uniform float uGaga,uCim,uAyak,uGoz,uIslak,uHazir;
 float ayakYol(vec2 p){return .42*clamp((p.y-1146.)/102.,0.,1.)+.58*clamp((682.-p.x)/175.,0.,1.)*smoothstep(1228.,1256.,p.y);}
 float rnd(vec3 p){return fract(sin(dot(floor(p),vec3(12.9898,78.233,37.719)))*43758.5453);}
 // boya cephesi: ilerleme + püskürtme taneleri
@@ -25,7 +25,7 @@ export async function kazYap(url){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Int16Array(P.buffer),4));geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(N.buffer),4,true));geo.setIndex(new T.BufferAttribute(new Uint32Array(I.buffer),1));
   const lod=new T.BufferGeometry();lod.setAttribute('position',geo.attributes.position);lod.setAttribute('normal',geo.attributes.normal);lod.setIndex(new T.BufferAttribute(new Uint32Array(L.buffer),1));
   geo.boundingSphere=new T.Sphere(new T.Vector3(0,10000,0),16000);
-  const un={uBak:{value:0},uBasEg:{value:0},uGaga:{value:0},uGoz:{value:0},uCim:{value:0},uAyak:{value:0},uIslak:{value:0}};
+  const un={uBak:{value:0},uBasEg:{value:0},uGaga:{value:0},uGoz:{value:0},uCim:{value:0},uAyak:{value:0},uIslak:{value:0},uHazir:{value:0}};
   const mat=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.42,clearcoat:.35,clearcoatRoughness:.35,envMapIntensity:1});
   const bend=`uniform float uBak,uBasEg;
    vec3 kazBuk(vec3 p,vec3 c,float w,bool n){float a=uBak*w,e=uBasEg*w;vec3 q=n?p:p-c;
@@ -33,28 +33,31 @@ export async function kazYap(url){
     float ce=cos(e),se=sin(e);q=vec3(ce*q.x-se*q.y,se*q.x+ce*q.y,q.z);
     q=vec3(ca*q.x+sa*q.z,q.y,-sa*q.x+ca*q.z);return n?q:q+c;}`;
   // p: kaz uzayı (px, y yukarı). boyun 700->1060 arasında kademeli döner
-  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,un);
+  const boya=(m,un)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,un);
     s.vertexShader='varying vec3 vP;varying float vAlt;\n'+bend+'\n'+s.vertexShader
      .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
        vec3 kp=position/16.;float kw=smoothstep(640.,1120.,kp.y);vAlt=objectNormal.y;objectNormal=kazBuk(objectNormal,vec3(0),kw,true);`)
      .replace('#include <begin_vertex>',`vec3 kp2=position/16.;vec3 transformed=kazBuk(kp2,vec3(mix(215.,262.,kw),mix(kp2.y,1150.,kw),18.),kw,false);vP=vec3(610.-kp2.x,1355.-kp2.y,kp2.z);`);
-    s.fragmentShader=paint+s.fragmentShader
+    s.fragmentShader=paint+'float hazir(){float n=rnd(vP*.45)*.6+rnd(vP*.16)*.4;return smoothstep(n-.12,n+.12,uHazir*1.24-.12);}\n'+s.fragmentShader
      .replace('#include <color_fragment>',`#include <color_fragment>
        vec3 cBeyaz=vec3(.93,.925,.905),cGaga=vec3(1.,.56,.012),cCim=vec3(.018,.36,.095),cCimK=vec3(.008,.23,.055);
-       float gg=smoothstep(2.5,-2.5,gagaD(vP)+1.2*sin(vP.z*.3))*puskur(uGaga,vP.x);
+       float hz=hazir();float gg=smoothstep(2.5,-2.5,gagaD(vP)+1.2*sin(vP.z*.3))*max(hz,puskur(uGaga,vP.x));
        float altm=smoothstep(-.72,-.9,vAlt)*step(1325.,vP.y);
-       float cm=puskur(uCim,vP.x)*smoothstep(6.,-6.,cimD(vP)+.8*sin(atan(vP.z,vP.x-610.)*9.))*(1.-altm);
-       float ay=smoothstep(-.07,.07,uAyak*1.34-.17-ayakYol(vP.xy)+(rnd(vP*.45)*.6+rnd(vP*.16)*.4-.5)*.13)*smoothstep(2.,-2.,foot(vP.xy))*smoothstep(98.,106.,abs(vP.z))*(1.-altm);
+       float cm=max(hz,puskur(uCim,vP.x))*smoothstep(6.,-6.,cimD(vP)+.8*sin(atan(vP.z,vP.x-610.)*9.))*(1.-altm);
+       float ay=max(hz,smoothstep(-.07,.07,uAyak*1.34-.17-ayakYol(vP.xy)+(rnd(vP*.45)*.6+rnd(vP*.16)*.4-.5)*.13))*smoothstep(2.,-2.,foot(vP.xy))*smoothstep(98.,106.,abs(vP.z))*(1.-altm);
        vec3 col=mix(cBeyaz,cGaga*mix(1.,.86,smoothstep(100.,40.,vP.x)),gg);col=mix(col,mix(cCim*1.2,cCimK,smoothstep(1150.,1350.,vP.y)),cm);col=mix(col,vec3(1.,.5,.012),ay);
-       float gk=smoothstep(1.,-1.,gozD(vP)-mix(-3.,12.,uGoz));col=mix(col,vec3(.006),gk);
+       float gk=smoothstep(1.,-1.,gozD(vP)-mix(-3.,12.,max(uGoz,uHazir)));col=mix(col,vec3(.006),gk);
        float dl=length(vec2(vP.x-610.,vP.z));if(vP.y>1290.&&dl<31.)discard;
        diffuseColor.rgb=col;float boyali=max(max(gg,ay),cm);`)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,mix(.32,.14,uIslak),boyali),.06,gk);');
-  };
+  }};boya(mat,un);
   const g=new T.Group(),k=new T.Group();k.scale.setScalar(1/1263);g.add(k);
   const govde=new T.Mesh(geo,mat);govde.frustumCulled=false;
   k.add(govde);
-  return{g,u:un,geo,lod,govde};
+  // banttaki boyalı kazlar için aynı boyanın sabit hâli
+  const hm=mat.clone(),hu=Object.fromEntries(Object.keys(un).map(k=>[k,{value:0}]));hu.uHazir.value=1;hu.uGaga.value=hu.uCim.value=-999;hm.color.setScalar(1);boya(hm,hu);
+  const hd=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});hd.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position/16.;')};
+  return{g,u:un,geo,lod,govde,hazirMat:hm,hazirGolge:hd};
 }
 export function studyo(r){ // softbox ortamı
   const s=new T.Scene();s.background=new T.Color(.62,.66,.72);
