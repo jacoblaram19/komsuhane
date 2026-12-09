@@ -1,4 +1,4 @@
-// final.stl -> v2/kaz.bin (meshopt sıkıştırmalı). kullanım: node kaz-cevir.mjs <stl>
+// final.stl -> v3/kaz.bin (meshopt sıkıştırmalı). kullanım: node kaz-cevir.mjs <stl>
 // kaz uzayı: px (boy 1263), X gaga yönü, Y yukarı, Z yan; int16 = px*16
 import fs from 'fs';import {createRequire} from 'module';const rq=createRequire(process.env.MODUL+'/');
 const {MeshoptSimplifier:M,MeshoptEncoder:E}=rq('meshoptimizer');await M.ready;await E.ready;
@@ -15,6 +15,6 @@ for(let i=0;i<V.length;i++){const r=remap[i];if(r===0xffffffff)continue;const l=
 const [rm,c2]=E.reorderMesh(J,true,true);const Q2=new Int16Array(c2*4),R2=new Int8Array(c2*4);for(let i=0;i<cnt;i++){const r=rm[i];if(r===0xffffffff)continue;Q2.set(Q.subarray(i*4,i*4+4),r*4);R2.set(R.subarray(i*4,i*4+4),r*4)}
 const F=Float32Array.from({length:c2*3},(_,i)=>Q2[(i/3|0)*4+i%3]);let [K]=M.simplify(J,F,3,15000*3,.02,[]);const u8=a=>new Uint8Array(a.buffer,a.byteOffset,a.byteLength);
 const ea=E.encodeVertexBuffer(u8(Q2),c2,8),eb=E.encodeVertexBuffer(u8(R2),c2,4),ec=E.encodeIndexBuffer(u8(J),J.length,4),ed=E.encodeIndexBuffer(u8(K),K.length,4);
-fs.writeFileSync('../v2/kaz.bin',Buffer.concat([Buffer.from(new Uint32Array([c2,J.length,ea.length,eb.length,ec.length,K.length,ed.length]).buffer),ea,eb,ec,ed]));
+fs.writeFileSync('../v3/kaz.bin',Buffer.concat([Buffer.from(new Uint32Array([c2,J.length,ea.length,eb.length,ec.length,K.length,ed.length]).buffer),ea,eb,ec,ed]));
 fs.writeFileSync(process.argv[3],Buffer.concat([Buffer.from(new Uint32Array([c2,J.length]).buffer),u8(Q2),u8(R2),u8(J)]));
 console.log({tri:J.length/3,v:c2,err,lod:K.length/3,bytes:28+ed.length+ea.length+eb.length+ec.length,x:[(mn[0]-cx)*s,(mx[0]-cx)*s].map(Math.round),z:[(mn[2]-cz)*s,(mx[2]-cz)*s].map(Math.round)});

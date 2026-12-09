@@ -9,7 +9,7 @@ const tuval=(w,h,ciz,{renk=true,t=[1,1]}={})=>{const c=document.createElement('c
 const gurultu=(x,w,h,n,al,bl,r)=>{for(let i=0;i<n;i++){const v=r(i);x.fillStyle=`rgba(${v},${v},${v},${al+Math.random()*bl})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*1.5,1+Math.random()*1.5)}};
 // makine atölyesi fotoğrafından yansıma ortamı (lambalar parlatılır)
 export async function atolyeIsik(r){
-  const im=await resim('v2/isik.webp'),w=512,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,f=new Float32Array(w*h*4);
+  const im=await resim('v3/isik.webp'),w=512,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,f=new Float32Array(w*h*4);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const s=(j*w+i)*4,o=((h-1-j)*w+i)*4;const Lm=Math.pow((d[s]*.3+d[s+1]*.55+d[s+2]*.15)/255,2.2);for(let k=0;k<3;k++){const v=Lm*.75+Math.pow(d[s+k]/255,2.2)*.25;f[o+k]=(.07+v*1.15)*(1+7*Math.pow(v,4))*(k===2?1.06:1)}f[o+3]=1}
   const t=new T.DataTexture(f,w,h,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.LinearSRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;
   const p=new T.PMREMGenerator(r),e=p.fromEquirectangular(t).texture;p.dispose();t.dispose();return e;
@@ -171,7 +171,7 @@ export function delikYap(ML){
 }
 // Poly Haven "Old Military Compressor" (CC0)
 export async function kompresorYap(ML){
-  await M.ready;const [bb,d,n,a]=await Promise.all([fetch('v2/komp.bin').then(r=>r.arrayBuffer()),...['d','n','a'].map(k=>resim(`v2/komp-${k}.webp`))]);
+  await M.ready;const [bb,d,n,a]=await Promise.all([fetch('v3/komp.bin').then(r=>r.arrayBuffer()),...['d','n','a'].map(k=>resim(`v3/komp-${k}.webp`))]);
   const [nV,nI,s1,s2]=new Uint32Array(bb,0,4),V=new Uint8Array(nV*16),I=new Uint8Array(nI*4);M.decodeVertexBuffer(V,nV,16,new Uint8Array(bb,16,s1));M.decodeIndexBuffer(I,nI,4,new Uint8Array(bb,16+s1,s2));
   const ib=new T.InterleavedBuffer(new Int16Array(V.buffer),8),geo=new T.BufferGeometry();geo.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0));geo.setAttribute('normal',new T.InterleavedBufferAttribute(ib,3,3,true));
   const uv=new Float32Array(nV*2),src=new Int16Array(V.buffer);for(let i=0;i<nV;i++){uv[i*2]=src[i*8+6]/16384;uv[i*2+1]=src[i*8+7]/16384}geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(new T.BufferAttribute(new Uint32Array(I.buffer),1));

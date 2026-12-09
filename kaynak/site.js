@@ -51,7 +51,7 @@ async function basla(){
   const sc=new T.Scene();sc.environment=studyo(r);sc.environmentIntensity=.62;
   const FOV=24,cam=new T.PerspectiveCamera(FOV,1,.1,60),camB=new T.PerspectiveCamera(FOV,1,.1,60),Z=1/(2*Math.tan(FOV*D/2));
   const gun=new T.DirectionalLight(0xfff2dc,1.5);gun.position.set(-2.5,4,4);sc.add(gun);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;gun.castShadow=true;gun.shadow.mapSize.setScalar(innerWidth<820?1024:2048);Object.assign(gun.shadow.camera,{left:-1.2,right:1.2,top:1,bottom:-1,near:1,far:11});gun.shadow.bias=-.0006;gun.shadow.normalBias=.006;gun.shadow.radius=5;const dolgu=new T.DirectionalLight(0xcfe6ff,.5);dolgu.position.set(4,1,-2);sc.add(dolgu);
-  let kaz,isik;try{[kaz,isik]=await Promise.all([kazYap('v2/kaz.bin'),atolyeIsik(r),document.fonts.load('800 20px Gabarito').catch(()=>0)])}catch(e){kok.classList.add('duz');return}
+  let kaz,isik;try{[kaz,isik]=await Promise.all([kazYap('v3/kaz.bin'),atolyeIsik(r),document.fonts.load('800 20px Gabarito').catch(()=>0)])}catch(e){kok.classList.add('duz');return}
   const eks=new T.Group();eks.add(kaz.g);sc.add(eks);
   const doku=(dur,rgb)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,0,64,64,64);dur.forEach(([s,a])=>q.addColorStop(s,`rgba(${rgb},${a})`));x.fillStyle=q;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)};
   const golT=doku([[0,.62],[.25,.46],[.5,.2],[.75,.06],[1,0]],'8,36,30'),yt=doku([[0,1],[.4,.45],[1,0]],'255,255,255');
